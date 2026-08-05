@@ -1,0 +1,140 @@
+<!--
+  FinSec Inspector - 金融等保代码安全检查 IntelliJ IDEA 插件
+  Plugin Configuration File.
+  Documentation: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html
+-->
+<idea-plugin>
+    <id>com.zguoguo.inspector</id>
+    <name>FinSec Inspector</name>
+    <vendor email="549230214@qq.com" url="https://github.com/zwtao17512/finSec_inspector">zguoguo</vendor>
+
+    <description><![CDATA[A financial-grade IntelliJ IDEA plugin for static code security checks, compliant with the Level 3 Classified Protection of Cybersecurity requirements
+<h3>FinSec Inspector — 金融等保代码安全检查插件</h3>
+<p>
+    面向金融行业的 IntelliJ IDEA 静态代码安全检查插件，依据<b>《网络安全等级保护基本要求》（等保三级）</b>
+    及 <b>JR/T 0092 金融数据安全规范</b>，在编码阶段实时检测 Java 代码中常见的金融数据安全合规风险，
+    并提供 <code>Alt+Enter</code> 一键修复能力。
+</p>
+
+<h4>检测规则（共 5 条）</h4>
+<table>
+    <tr><th>规则</th><th>检测内容</th><th>级别</th></tr>
+    <tr>
+        <td>敏感字段合规检测</td>
+        <td>JPA 实体类中身份证号、银行卡号、手机号等敏感字段必须标注 <code>@SensitiveEncrypt</code> 脱敏注解</td>
+        <td>WARNING</td>
+    </tr>
+    <tr>
+        <td>密码哈希安全检测</td>
+        <td>禁止使用 MD5 / SHA-1 等弱哈希算法处理用户密码，必须使用 SM3 或 BCrypt 加盐</td>
+        <td>ERROR</td>
+    </tr>
+    <tr>
+        <td>交易接口传输安全检测</td>
+        <td>资金/交易类 POST 接口必须标注 <code>@SecureTransfer(ssl=true)</code> 传输安全注解</td>
+        <td>WARNING</td>
+    </tr>
+    <tr>
+        <td>日志敏感明文检测</td>
+        <td>日志输出中禁止直接打印身份证号、银行卡号等敏感明文数据</td>
+        <td>WARNING</td>
+    </tr>
+    <tr>
+        <td>JDBC 硬编码检测</td>
+        <td>禁止在 Java 代码中硬编码数据库连接账号密码，应迁移至配置文件或配置中心</td>
+        <td>ERROR</td>
+    </tr>
+</table>
+
+<h4>核心特性</h4>
+<ul>
+    <li><b>实时检测</b>：编码阶段即时高亮告警，无需运行代码</li>
+    <li><b>一键修复</b>：所有规则均支持 <code>Alt+Enter</code> 快速修复</li>
+    <li><b>分级告警</b>：高危问题（密码弱哈希、JDBC 硬编码）标记为 ERROR 级别</li>
+    <li><b>规则可配置</b>：在 Settings → Editor → Inspections → FinSec Inspector 中可单独开关每条规则</li>
+    <li><b>轻量零依赖</b>：基于 IntelliJ Platform PSI 原生 API，不引入任何第三方运行时依赖</li>
+</ul>
+
+<h4>适用场景</h4>
+<ul>
+    <li>金融机构核心系统、支付系统的代码安全合规自查</li>
+    <li>等保三级测评前的代码层预检</li>
+    <li>金融科技团队 Code Review 中的安全规范自动化执行</li>
+</ul>
+
+<br><i>开源地址：https://github.com/zwtao17512/finSec_inspector ｜ 问题反馈：549230214@qq.com</i>
+]]></description>
+
+    <change-notes><![CDATA[
+<h3>1.0.0 — 首个正式版本</h3>
+<ul>
+    <li>发布 5 条金融等保代码安全检测规则，覆盖敏感字段脱敏、密码哈希安全、交易接口传输安全、日志敏感明文、JDBC 硬编码五大核心场景</li>
+    <li>全部规则支持 <code>Alt+Enter</code> 一键快速修复</li>
+    <li>规则依据《网络安全等级保护基本要求》等保三级及 JR/T 0092 金融数据安全规范设计</li>
+    <li>兼容 IntelliJ IDEA 2025.2</li>
+</ul>
+]]></change-notes>
+
+    <!-- 兼容 IntelliJ IDEA 2025.2 及以上版本 -->
+    <idea-version since-build="252" until-build="252.*"/>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+
+        <!-- ==================== 金融等保检测规则 ==================== -->
+
+        <!-- 规则1：敏感字段合规检测 -->
+        <localInspection language="JAVA"
+                         groupPath="FinSec Inspector"
+                         groupName="FinSec Inspector"
+                         shortName="SensitiveField"
+                         displayName="敏感字段合规检测"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.zguoguo.inspector.SensitiveFieldInspection"/>
+
+        <!-- 规则2：密码哈希安全检测 -->
+        <localInspection language="JAVA"
+                         groupPath="FinSec Inspector"
+                         groupName="FinSec Inspector"
+                         shortName="PasswordDigest"
+                         displayName="密码哈希安全检测"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.zguoguo.inspector.PasswordDigestInspection"/>
+
+        <!-- 规则3：交易接口传输安全检测 -->
+        <localInspection language="JAVA"
+                         groupPath="FinSec Inspector"
+                         groupName="FinSec Inspector"
+                         shortName="TradeApiSecure"
+                         displayName="交易接口传输安全检测"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.zguoguo.inspector.TradeApiSecureInspection"/>
+
+        <!-- 规则4：日志敏感明文检测 -->
+        <localInspection language="JAVA"
+                         groupPath="FinSec Inspector"
+                         groupName="FinSec Inspector"
+                         shortName="LogSensitivePlain"
+                         displayName="日志敏感明文检测"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.zguoguo.inspector.LogSensitivePlainInspection"/>
+
+        <!-- 规则5：JDBC 硬编码账号密码检测 -->
+        <localInspection language="JAVA"
+                         groupPath="FinSec Inspector"
+                         groupName="FinSec Inspector"
+                         shortName="JdbcHardCode"
+                         displayName="JDBC硬编码账号密码检测"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.zguoguo.inspector.JdbcHardCodeInspection"/>
+
+    </extensions>
+
+</idea-plugin>
